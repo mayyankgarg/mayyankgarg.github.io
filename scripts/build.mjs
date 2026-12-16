@@ -127,7 +127,9 @@ for (const post of posts) {
 await mkdir(path.join(out, 'assets'), { recursive: true });
 for (const asset of ['style.css', 'theme.js']) await copyFile(path.join(root, 'assets', asset), path.join(out, 'assets', asset));
 const posthogToken = process.env.POSTHOG_PROJECT_TOKEN || '';
+const posthogHost = process.env.POSTHOG_API_HOST || 'https://us.i.posthog.com';
 if (posthogToken && !/^phc_[A-Za-z0-9]+$/.test(posthogToken)) throw new Error('Invalid PostHog project token');
+if (!/^https:\/\/[A-Za-z0-9.-]+$/.test(posthogHost)) throw new Error('Invalid PostHog API host');
 await bundle({
   entryPoints: [path.join(root, 'scripts', 'posthog-client.js')],
   outfile: path.join(out, 'assets', 'posthog.js'),
@@ -135,7 +137,7 @@ await bundle({
   minify: true,
   platform: 'browser',
   format: 'iife',
-  define: { BLOG_POSTHOG_TOKEN: JSON.stringify(posthogToken), BLOG_POSTHOG_HOST: JSON.stringify('https://us.i.posthog.com') },
+  define: { BLOG_POSTHOG_TOKEN: JSON.stringify(posthogToken), BLOG_POSTHOG_HOST: JSON.stringify(posthogHost) },
 });
 await writeFile(path.join(out, '.nojekyll'), '');
 console.log(`Built ${posts.length} post(s) at ${base}`);

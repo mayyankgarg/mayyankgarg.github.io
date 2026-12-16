@@ -37,7 +37,7 @@ This local checkout has no Git remote yet. If using the existing root-site repos
 
 ## PostHog experiment
 
-The build bundles `posthog-js` and loads it on the archive and article pages using the public US API host. The Pages workflow reads `POSTHOG_PROJECT_TOKEN` from the repository secret. Keep `POSTHOG_API_TOKEN` private and do not pass it to the client-side build; browser analytics only needs the public project token. Local builds without `POSTHOG_PROJECT_TOKEN` omit PostHog initialization. Localhost previews do not send events to PostHog.
+The build bundles `posthog-js` and loads it on the archive and article pages. The Pages workflow reads `POSTHOG_PROJECT_TOKEN` and `POSTHOG_API_HOST` from repository secrets. `POSTHOG_API_HOST` is the public ingestion host (for example, `https://us.i.posthog.com`); keep `POSTHOG_API_TOKEN` private and do not pass it to the client-side build. Browser analytics only needs the public project token and API host. Local builds without `POSTHOG_PROJECT_TOKEN` omit PostHog initialization and default to the US API host. Localhost previews do not send events to PostHog.
 
 To activate native A/B analysis, create an experiment in PostHog with feature flag key **`big-beautiful-squeeze-format`**, variants **`simple`** and **`wordy`**, and a 50/50 split. Set `article_engaged` as the primary metric if active reading for 30 seconds is the outcome you want. Add `article_completed` (90% scroll) as a secondary metric. Launch the experiment in PostHog after deployment and verify the two variant exposures in its Activity view. For a new post, use `<slug>-format` as the flag key with the same variant names.
 
