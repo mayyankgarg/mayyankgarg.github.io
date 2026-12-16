@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -39,6 +40,32 @@ jobs:
         with:
           path: dist
           name: github-pages-${{ github.run_attempt }}
+      - name: Wait for Pages artifact availability
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: github-pages-${{ github.run_attempt }}
+        run: |
+          node --input-type=module <<'NODE'
+          const apiUrl = `https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}/artifacts?name=${encodeURIComponent(process.env.ARTIFACT_NAME)}`;
+          const deadline = Date.now() + 60_000;
+          while (Date.now() < deadline) {
+            const response = await fetch(apiUrl, {
+              headers: {
+                Accept: 'application/vnd.github+json',
+                Authorization: `Bearer ${process.env.GH_TOKEN}`,
+                'X-GitHub-Api-Version': '2022-11-28',
+              },
+            });
+            if (!response.ok) throw new Error(`Artifact lookup failed: ${response.status} ${response.statusText}`);
+            const { artifacts } = await response.json();
+            if (artifacts?.some(artifact => artifact.name === process.env.ARTIFACT_NAME && !artifact.expired)) {
+              console.log(`Artifact ${process.env.ARTIFACT_NAME} is available.`);
+              process.exit(0);
+            }
+            await new Promise(resolve => setTimeout(resolve, 3000));
+          }
+          throw new Error(`Artifact ${process.env.ARTIFACT_NAME} was not available after 60 seconds.`);
+          NODE
       - id: deployment
         uses: actions/deploy-pages@v4
         with:
