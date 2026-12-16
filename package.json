@@ -1,0 +1,19 @@
+{
+  "name": "md-blog",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "python3 -m http.server 8000 -d dist"
+  },
+  "dependencies": {
+    "marked": "^15.0.12",
+    "posthog-js": "^1.458.9"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
